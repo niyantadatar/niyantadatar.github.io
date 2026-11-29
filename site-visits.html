@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -27,6 +29,21 @@
       <h2 id="hydraulic-structures-title">Hydraulic Structures</h2>
       <p class="site-visits-intro">Site visits to dams, canals, and water resource institutions.</p>
 
+      <section class="visit-map-section" aria-labelledby="visit-map-title">
+        <h3 id="visit-map-title">Visit locations</h3>
+        <div id="site-visits-map" role="region" aria-label="Interactive map showing numbered site visit locations"></div>
+        <p class="map-caption">All visits are shown by number. Choose a number or visit card to focus the map. <a id="google-maps-link" href="https://maps.app.goo.gl/QmV9aSfYmAFCCAmP7" target="_blank" rel="noreferrer">Open selected location in Google Maps ↗</a></p>
+      </section>
+
+      <h3 class="visit-index-heading">Browse site visits</h3>
+      <nav class="site-visit-index" aria-label="Jump directly to a site visit">
+        <button type="button" data-carousel-go="0" aria-label="Show Vanakbori Weir site visit" aria-current="step"><span class="visit-index-number">1</span><span>Vanakbori Weir</span></button>
+        <button type="button" data-carousel-go="1" aria-label="Show Madhuban Dam site visit"><span class="visit-index-number">2</span><span>Madhuban Dam</span></button>
+        <button type="button" data-carousel-go="2" aria-label="Show GERI Vadodara site visit"><span class="visit-index-number">3</span><span>GERI, Vadodara</span></button>
+        <button type="button" data-carousel-go="3" aria-label="Show Narmada Main Canal site visit"><span class="visit-index-number">4</span><span>Narmada Main Canal</span></button>
+        <button type="button" data-carousel-go="4" aria-label="Show Sardar Sarovar site visit"><span class="visit-index-number">5</span><span>Sardar Sarovar Dam</span></button>
+      </nav>
+
       <div class="site-visit-carousel" role="region" aria-roledescription="carousel" aria-label="Hydraulic structures site visit albums">
         <div class="site-visit-slides">
           <article class="site-visit-slide is-current" role="group" aria-roledescription="slide" aria-label="1 of 5">
@@ -40,7 +57,7 @@
                 <div><dt>Site Visit Date</dt><dd>09th August 2014</dd></div>
                 <div><dt>Location</dt><dd>Vanakbori, Gujarat</dd></div>
               </dl>
-              <div class="visit-links"><a href="https://photos.app.goo.gl/qjnNLW27RKAMRbzr5" target="_blank" rel="noreferrer">Open photo album ↗</a><a href="https://maps.app.goo.gl/jMF4yAvBYMPLwvtKA" target="_blank" rel="noreferrer">Wanakbori Dam map ↗</a></div>
+              <div class="visit-links"><a href="https://photos.app.goo.gl/qjnNLW27RKAMRbzr5" target="_blank" rel="noreferrer">Open photo album ↗</a><a href="https://maps.app.goo.gl/QmV9aSfYmAFCCAmP7" target="_blank" rel="noreferrer">Vanakbori Weir map ↗</a></div>
               <div class="visit-references"><h4>References</h4><ol>
                 <li><a href="https://guj-nwrws.gujarat.gov.in/showpage.aspx?contentid=1786&amp;lang=english" target="_blank" rel="noreferrer">Mahi-1 Water Resource | Dams and Canals | Data Bank | Narmada (Gujarat State)</a></li>
                 <li><a href="https://guj-nwrws.gujarat.gov.in/showpage.aspx?contentid=1486&amp;lang=english" target="_blank" rel="noreferrer">Mahi River | River Data | Data Bank | Narmada (Gujarat State)</a></li>
@@ -75,7 +92,7 @@
             <div class="visit-details-panel">
               <h3>Gujarat Engineering Research Institute (GERI), Vadodara, Gujarat</h3>
               <dl class="visit-details"><div><dt>Date</dt><dd>05 April 2014</dd></div></dl>
-              <div class="visit-links"><a href="https://photos.app.goo.gl/C6g5GkDKXHCbcxzC7" target="_blank" rel="noreferrer">Open photo album ↗</a></div>
+              <div class="visit-links"><a href="https://photos.app.goo.gl/C6g5GkDKXHCbcxzC7" target="_blank" rel="noreferrer">Open photo album ↗</a><a href="https://maps.app.goo.gl/gsrTMxab74XJPV1u8" target="_blank" rel="noreferrer">GERI, Vadodara map ↗</a></div>
             </div>
           </article>
 
@@ -87,7 +104,7 @@
             <div class="visit-details-panel">
               <h3>Narmada Main Canal</h3>
               <dl class="visit-details"><div><dt>Date</dt><dd>01 October 2017</dd></div></dl>
-              <div class="visit-links"><a href="https://photos.app.goo.gl/WtLcn5QXKUHLnhox6" target="_blank" rel="noreferrer">Open photo album ↗</a></div>
+              <div class="visit-links"><a href="https://photos.app.goo.gl/WtLcn5QXKUHLnhox6" target="_blank" rel="noreferrer">Open photo album ↗</a><a href="https://maps.app.goo.gl/ZnzUZFWwk5WsY3wW8" target="_blank" rel="noreferrer">Narmada Main Canal map ↗</a></div>
             </div>
           </article>
 
@@ -99,7 +116,7 @@
             <div class="visit-details-panel">
               <h3>Sardar Sarovar - Narmada Dam - Auxiliary Spillway &amp; Godbole (Automatic Tilting Type) Gate</h3>
               <dl class="visit-details"><div><dt>Date</dt><dd>01/10/2017</dd></div></dl>
-              <div class="visit-links"><a href="https://photos.app.goo.gl/RfC1Uk2tztKHR6jU7" target="_blank" rel="noreferrer">Open photo album ↗</a></div>
+              <div class="visit-links"><a href="https://photos.app.goo.gl/RfC1Uk2tztKHR6jU7" target="_blank" rel="noreferrer">Open photo album ↗</a><a href="https://maps.app.goo.gl/JaNbQt8VPVjxLefV8" target="_blank" rel="noreferrer">Sardar Sarovar Dam map ↗</a></div>
             </div>
           </article>
         </div>
