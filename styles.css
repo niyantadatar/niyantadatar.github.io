@@ -45,8 +45,16 @@ a:focus-visible, button:focus-visible { outline: 3px solid #6c9fc4; outline-offs
   #site-visits-map { display: block; width: 100%; height: 380px; overflow: hidden; border: 1px solid var(--rule); background: var(--pale-blue); }
   #site-visits-map .leaflet-container { width: 100%; height: 100%; font-family: inherit; }
   #site-visits-map .leaflet-control-attribution { font-size: 11px; }
+  #site-visits-map .leaflet-control-map-actions { display: flex; overflow: hidden; border: 1px solid #b8c1c6; border-radius: 4px; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 35%); }
   #site-visits-map .leaflet-control-show-all { min-height: 36px; padding: 0 11px; border: 0; background: #fff; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; }
   #site-visits-map .leaflet-control-show-all:hover { background: var(--pale-blue); }
+  #site-visits-map .leaflet-control-fullscreen { display: grid; width: 38px; min-height: 36px; place-items: center; padding: 0; border: 0; border-left: 1px solid var(--rule); background: #fff; color: var(--blue); cursor: pointer; }
+  #site-visits-map .leaflet-control-fullscreen:first-child { border-left: 0; }
+  #site-visits-map .leaflet-control-fullscreen:hover { background: var(--pale-blue); }
+  #site-visits-map .leaflet-control-fullscreen:focus-visible { outline: 3px solid #8bb5cc; outline-offset: 2px; }
+  #site-visits-map .leaflet-control-fullscreen:disabled { color: var(--muted); cursor: not-allowed; }
+  #site-visits-map:fullscreen { width: 100vw; height: 100vh; border: 0; background: #f5f7f7; }
+  #site-visits-map:fullscreen .leaflet-container { width: 100%; height: 100%; }
   .site-map-marker-shell { border: 0; background: transparent; }
   .site-map-marker { display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 50%; background: #4c7f6b; box-shadow: 0 2px 6px rgb(0 0 0 / 30%); color: #fff; font-size: 15px; font-weight: 700; }
   .site-map-marker.is-active { width: 40px; height: 40px; margin: -3px; background: #1e5776; font-size: 17px; }
@@ -93,7 +101,7 @@ h1 { margin: 0 0 15px; color: #202a30; font-size: 42px; font-weight: 600; letter
 .intro-summary { max-width: 650px; margin: 0 0 12px; font-size: 18px; }
 .intro-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 16px; }
 .github-home-link, .social-link { display: inline-flex; align-items: center; gap: 6px; }
-.github-icon, .linkedin-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.github-icon, .linkedin-icon { display: block; width: 18px; height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; }
 .home-sidebar { display: grid; justify-items: center; gap: 17px; }
 .profile-picture { display: block; width: 180px; height: 180px; object-fit: cover; border: 4px solid #fff; border-radius: 50%; outline: 1px solid var(--rule); }
 .contact-card { padding: 17px 19px; background: #f5f7f7; border: 1px solid var(--rule); }

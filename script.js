@@ -177,20 +177,59 @@ if (visitCarousel) {
       const validMarkers = mapMarkers.filter(Boolean);
       if (validMarkers.length > 1) {
         map.fitBounds(L.featureGroup(validMarkers).getBounds().pad(0.15));
-        const showAllControl = L.control({ position: 'topright' });
-        showAllControl.onAdd = () => {
-          const button = L.DomUtil.create('button', 'leaflet-control-show-all');
-          button.type = 'button';
-          button.textContent = 'Show all';
-          button.setAttribute('aria-label', 'Show all site visit locations');
-          L.DomEvent.disableClickPropagation(button);
-          L.DomEvent.on(button, 'click', () => map.fitBounds(L.featureGroup(validMarkers).getBounds().pad(0.15)));
-          return button;
-        };
-        showAllControl.addTo(map);
       } else if (validMarkers.length === 1) {
         map.setView(validMarkers[0].getLatLng(), 8);
       }
+
+      const mapActionsControl = L.control({ position: 'topright' });
+      mapActionsControl.onAdd = () => {
+        const actions = L.DomUtil.create('div', 'leaflet-control-map-actions');
+
+        if (validMarkers.length > 1) {
+          const showAllButton = L.DomUtil.create('button', 'leaflet-control-show-all', actions);
+          showAllButton.type = 'button';
+          showAllButton.textContent = 'Show all';
+          showAllButton.setAttribute('aria-label', 'Show all site visit locations');
+          L.DomEvent.on(showAllButton, 'click', () => map.fitBounds(L.featureGroup(validMarkers).getBounds().pad(0.15)));
+        }
+
+        const fullscreenButton = L.DomUtil.create('button', 'leaflet-control-fullscreen', actions);
+        const expandIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/></svg>';
+        const exitFullscreenIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+        fullscreenButton.type = 'button';
+        fullscreenButton.disabled = typeof mapContainer.requestFullscreen !== 'function';
+
+        const updateFullscreenButton = () => {
+          const isFullscreen = document.fullscreenElement === mapContainer;
+          fullscreenButton.innerHTML = isFullscreen ? exitFullscreenIcon : expandIcon;
+          fullscreenButton.title = fullscreenButton.disabled
+            ? 'Full screen is not supported by this browser.'
+            : isFullscreen ? 'Exit full screen' : 'View map full screen';
+          fullscreenButton.setAttribute('aria-label', isFullscreen ? 'Exit map full screen' : 'View map full screen');
+          fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+        };
+
+        fullscreenButton.setAttribute('aria-label', 'View map full screen');
+        updateFullscreenButton();
+        L.DomEvent.disableClickPropagation(actions);
+        L.DomEvent.on(fullscreenButton, 'click', async () => {
+          try {
+            if (document.fullscreenElement === mapContainer) {
+              await document.exitFullscreen();
+            } else {
+              await mapContainer.requestFullscreen();
+            }
+          } catch {
+            fullscreenButton.title = 'Full screen could not be opened.';
+          }
+        });
+        document.addEventListener('fullscreenchange', () => {
+          updateFullscreenButton();
+          window.requestAnimationFrame(() => map.invalidateSize());
+        });
+        return actions;
+      };
+      mapActionsControl.addTo(map);
     } else {
       mapContainer.innerHTML = '<p class="map-fallback">The interactive map needs an internet connection. Use the Google Maps link beside the selected visit.</p>';
     }
