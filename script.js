@@ -52,12 +52,14 @@ if (dyslexiaToggle) {
 
 const themeToggle = document.querySelector('#theme-toggle');
 const paletteToggle = document.querySelector('#palette-toggle');
-const savedMode = (() => { try { return localStorage.getItem('nd-color-mode') || 'light'; } catch { return 'light'; } })();
+const systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+let manualMode = (() => { try { return localStorage.getItem('nd-color-mode-choice'); } catch { return null; } })();
+if (manualMode !== 'dark' && manualMode !== 'light') manualMode = null;
 const themes = ['default', 'ocean', 'forest', 'warm'];
 const themeNames = { default: 'Default', ocean: 'Ocean', forest: 'Forest', warm: 'Warm' };
 let activeTheme = (() => { try { return localStorage.getItem('nd-color-theme') || 'default'; } catch { return 'default'; } })();
 if (!themes.includes(activeTheme)) activeTheme = 'default';
-let activeMode = savedMode === 'dark' ? 'dark' : 'light';
+let activeMode = manualMode || (systemThemeQuery?.matches ? 'dark' : 'light');
 const applyAppearance = () => {
   document.body.dataset.mode = activeMode;
   document.body.dataset.theme = activeTheme;
@@ -73,15 +75,26 @@ const applyAppearance = () => {
     paletteToggle.title = `Color theme: ${themeNames[activeTheme]}`;
   }
   try {
-    localStorage.setItem('nd-color-mode', activeMode);
+    if (manualMode) localStorage.setItem('nd-color-mode-choice', activeMode);
+    else localStorage.removeItem('nd-color-mode-choice');
     localStorage.setItem('nd-color-theme', activeTheme);
   } catch { /* Appearance remains active for this page. */ }
 };
 applyAppearance();
 themeToggle?.addEventListener('click', () => {
   activeMode = activeMode === 'dark' ? 'light' : 'dark';
+  manualMode = activeMode;
   applyAppearance();
 });
+if (systemThemeQuery) {
+  const updateFromSystem = (event) => {
+    if (manualMode) return;
+    activeMode = event.matches ? 'dark' : 'light';
+    applyAppearance();
+  };
+  if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', updateFromSystem);
+  else systemThemeQuery.addListener(updateFromSystem);
+}
 paletteToggle?.addEventListener('click', () => {
   activeTheme = themes[(themes.indexOf(activeTheme) + 1) % themes.length];
   applyAppearance();
@@ -103,7 +116,8 @@ textSmaller?.addEventListener('click', () => { textScale = 0.9; applyTextSize();
 textReset?.addEventListener('click', () => {
   textScale = 1;
   applyTextSize();
-  activeMode = 'light';
+  manualMode = null;
+  activeMode = systemThemeQuery?.matches ? 'dark' : 'light';
   activeTheme = 'default';
   applyAppearance();
   document.body.classList.remove('accessibility-dyslexia-font');
