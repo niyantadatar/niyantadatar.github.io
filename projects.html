@@ -35,6 +35,26 @@
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
       <a href="index.html#home">Home</a><a href="cv.html">Curriculum Vitae</a><a href="projects.html" aria-current="page">Projects</a><a href="research.html">Research</a><a href="site-visits.html">Site Visits</a>
     </nav>
+    <aside class="tools-panel" aria-label="Translation and accessibility tools">
+      <h2>Quick tools</h2>
+      <button type="button" class="accessibility-button translate-button" id="google-translate-toggle" aria-label="Open Google Translate" title="Google Translate" aria-expanded="false" aria-controls="google_translate_element">文A</button>
+      <div id="google_translate_element" class="google-translate-widget" hidden></div>
+      <p class="tools-section-label">Display</p>
+      <div class="accessibility-controls" role="group" aria-label="Appearance options">
+        <button type="button" class="accessibility-button icon-button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">☾</button>
+        <button type="button" class="accessibility-button icon-button" id="palette-toggle" aria-label="Change color theme" title="Change color theme">◈</button>
+      </div>
+      <div class="accessibility-controls icon-grid" role="group" aria-label="Accessibility options">
+        <button type="button" class="accessibility-button" id="text-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+        <button type="button" class="accessibility-button" id="text-larger" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button type="button" class="accessibility-button" id="contrast-toggle" aria-label="Toggle high contrast" title="Toggle high contrast" aria-pressed="false">◐</button>
+        <button type="button" class="accessibility-button" id="links-toggle" aria-label="Underline links" title="Underline links" aria-pressed="false">U̲</button>
+        <button type="button" class="accessibility-button" id="motion-toggle" aria-label="Reduce motion" title="Reduce motion" aria-pressed="false">◌</button>
+        <button type="button" class="accessibility-button" id="dyslexia-toggle" aria-label="Toggle dyslexia-friendly font" title="Dyslexia-friendly font" aria-pressed="false">Aa</button>
+        <button type="button" class="accessibility-button" id="text-reset" aria-label="Reset display settings" title="Reset display settings">↺</button>
+      </div>
+      <p class="visually-hidden" id="translation-help" aria-live="polite"></p>
+    </aside>
   </header>
   <main class="page-layout subpage">
     <p class="role-label">Water Resources Engineer · Hydrology · Hydraulics · GIS</p>

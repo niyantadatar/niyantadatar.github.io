@@ -1,3 +1,154 @@
+
+const accessibilitySettings = {
+  contrast: 'accessibility-high-contrast',
+  underline: 'accessibility-underlined-links',
+  motion: 'accessibility-reduced-motion'
+};
+const readAccessibilityPreference = (key) => {
+  try { return localStorage.getItem(`nd-${key}`) === 'true'; } catch { return false; }
+};
+const saveAccessibilityPreference = (key, value) => {
+  try { localStorage.setItem(`nd-${key}`, String(value)); } catch { /* Settings still work for this page. */ }
+};
+
+Object.entries(accessibilitySettings).forEach(([key, className]) => {
+  const button = document.querySelector(`#${key === 'underline' ? 'links' : key}-toggle`);
+  const enabled = readAccessibilityPreference(key);
+  document.body.classList.toggle(className, enabled);
+  if (button) {
+    button.setAttribute('aria-pressed', String(enabled));
+    button.addEventListener('click', () => {
+      const next = !document.body.classList.contains(className);
+      document.body.classList.toggle(className, next);
+      button.setAttribute('aria-pressed', String(next));
+      saveAccessibilityPreference(key, next);
+    });
+  }
+});
+
+const dyslexiaToggle = document.querySelector('#dyslexia-toggle');
+let dyslexiaFontLink = null;
+const enableDyslexiaFont = () => {
+  document.body.classList.add('accessibility-dyslexia-font');
+  if (!dyslexiaFontLink) {
+    dyslexiaFontLink = document.createElement('link');
+    dyslexiaFontLink.rel = 'stylesheet';
+    dyslexiaFontLink.href = 'https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.1/index.css';
+    document.head.append(dyslexiaFontLink);
+  }
+};
+let dyslexiaFontEnabled = readAccessibilityPreference('dyslexia-font');
+if (dyslexiaFontEnabled) enableDyslexiaFont();
+if (dyslexiaToggle) {
+  dyslexiaToggle.setAttribute('aria-pressed', String(dyslexiaFontEnabled));
+  dyslexiaToggle.addEventListener('click', () => {
+    dyslexiaFontEnabled = !dyslexiaFontEnabled;
+    if (dyslexiaFontEnabled) enableDyslexiaFont();
+    else document.body.classList.remove('accessibility-dyslexia-font');
+    dyslexiaToggle.setAttribute('aria-pressed', String(dyslexiaFontEnabled));
+    saveAccessibilityPreference('dyslexia-font', dyslexiaFontEnabled);
+  });
+}
+
+const themeToggle = document.querySelector('#theme-toggle');
+const paletteToggle = document.querySelector('#palette-toggle');
+const savedMode = (() => { try { return localStorage.getItem('nd-color-mode') || 'light'; } catch { return 'light'; } })();
+const themes = ['default', 'ocean', 'forest', 'warm'];
+const themeNames = { default: 'Default', ocean: 'Ocean', forest: 'Forest', warm: 'Warm' };
+let activeTheme = (() => { try { return localStorage.getItem('nd-color-theme') || 'default'; } catch { return 'default'; } })();
+if (!themes.includes(activeTheme)) activeTheme = 'default';
+let activeMode = savedMode === 'dark' ? 'dark' : 'light';
+const applyAppearance = () => {
+  document.body.dataset.mode = activeMode;
+  document.body.dataset.theme = activeTheme;
+  if (themeToggle) {
+    const dark = activeMode === 'dark';
+    themeToggle.textContent = dark ? '☀' : '☾';
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeToggle.setAttribute('aria-pressed', String(dark));
+  }
+  if (paletteToggle) {
+    paletteToggle.setAttribute('aria-label', `Change color theme. Current theme: ${themeNames[activeTheme]}`);
+    paletteToggle.title = `Color theme: ${themeNames[activeTheme]}`;
+  }
+  try {
+    localStorage.setItem('nd-color-mode', activeMode);
+    localStorage.setItem('nd-color-theme', activeTheme);
+  } catch { /* Appearance remains active for this page. */ }
+};
+applyAppearance();
+themeToggle?.addEventListener('click', () => {
+  activeMode = activeMode === 'dark' ? 'light' : 'dark';
+  applyAppearance();
+});
+paletteToggle?.addEventListener('click', () => {
+  activeTheme = themes[(themes.indexOf(activeTheme) + 1) % themes.length];
+  applyAppearance();
+});
+
+const textLarger = document.querySelector('#text-larger');
+const textSmaller = document.querySelector('#text-smaller');
+const textReset = document.querySelector('#text-reset');
+let textScale = Number(readAccessibilityPreference('large-text') ? 1.12 : 1);
+try { textScale = Number(localStorage.getItem('nd-text-scale')) || textScale; } catch { /* Use the default size when storage is unavailable. */ }
+const applyTextSize = () => {
+  document.body.style.zoom = String(textScale);
+  saveAccessibilityPreference('large-text', textScale > 1);
+  try { localStorage.setItem('nd-text-scale', String(textScale)); } catch { /* Settings still work for this page. */ }
+};
+applyTextSize();
+textLarger?.addEventListener('click', () => { textScale = 1.12; applyTextSize(); });
+textSmaller?.addEventListener('click', () => { textScale = 0.9; applyTextSize(); });
+textReset?.addEventListener('click', () => {
+  textScale = 1;
+  applyTextSize();
+  activeMode = 'light';
+  activeTheme = 'default';
+  applyAppearance();
+  document.body.classList.remove('accessibility-dyslexia-font');
+  dyslexiaFontEnabled = false;
+  dyslexiaToggle?.setAttribute('aria-pressed', 'false');
+  saveAccessibilityPreference('dyslexia-font', false);
+  Object.entries(accessibilitySettings).forEach(([key, className]) => {
+    document.body.classList.remove(className);
+    document.querySelector(`#${key === 'underline' ? 'links' : key}-toggle`)?.setAttribute('aria-pressed', 'false');
+    saveAccessibilityPreference(key, false);
+  });
+});
+
+const translateToggle = document.querySelector('#google-translate-toggle');
+const translateWidget = document.querySelector('#google_translate_element');
+const translationHelp = document.querySelector('#translation-help');
+let translateScriptRequested = false;
+
+window.googleTranslateElementInit = () => {
+  if (!window.google?.translate?.TranslateElement || !translateWidget) return;
+  new window.google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'es,fr,de,hi,mr,gu,ar,bn,zh-CN,ja,pt,ru',
+    autoDisplay: false
+  }, 'google_translate_element');
+  if (translationHelp) translationHelp.textContent = 'Choose a language in the Google Translate menu to translate this page.';
+};
+
+translateToggle?.addEventListener('click', () => {
+  const expanded = translateToggle.getAttribute('aria-expanded') === 'true';
+  translateToggle.setAttribute('aria-expanded', String(!expanded));
+  translateWidget.hidden = expanded;
+  translateToggle.closest('.tools-panel')?.classList.toggle('is-translate-open', !expanded);
+  if (expanded || translateScriptRequested) return;
+  translateScriptRequested = true;
+  const script = document.createElement('script');
+  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  script.async = true;
+  script.onerror = () => {
+    translateScriptRequested = false;
+    if (translationHelp) translationHelp.textContent = 'Google Translate could not load. Please check your internet connection and try again.';
+  };
+  document.head.append(script);
+});
+
 const menuToggle = document.querySelector('.menu-toggle');
 const siteNav = document.querySelector('#site-nav');
 
