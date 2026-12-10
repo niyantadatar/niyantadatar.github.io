@@ -284,3 +284,106 @@ if (visitCarousel) {
 
   loadSiteVisits().then(startCarousel);
 }
+
+const searchForm = document.querySelector('.site-search');
+if (searchForm) {
+  const searchInput = searchForm.querySelector('input');
+  const resultsPanel = searchForm.querySelector('.search-results');
+  const searchablePages = [
+    { file: 'index.html', label: 'Home' },
+    { file: 'cv.html', label: 'Curriculum Vitae' },
+    { file: 'projects.html', label: 'Projects' },
+    { file: 'research.html', label: 'Research' },
+    { file: 'site-visits.html', label: 'Site Visits' }
+  ];
+  let pageIndexPromise;
+
+  const loadPageIndex = () => {
+    if (!pageIndexPromise) {
+      pageIndexPromise = Promise.all(searchablePages.map(async (page) => {
+        try {
+          const response = await fetch(page.file);
+          if (!response.ok) return null;
+          const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+          parsed.querySelectorAll('header, nav, footer, script, style, .site-search').forEach((node) => node.remove());
+          return {
+            ...page,
+            title: parsed.querySelector('h1')?.textContent.trim() || page.label,
+            text: parsed.body.textContent.replace(/\s+/g, ' ').trim()
+          };
+        } catch {
+          return null;
+        }
+      }));
+    }
+    return pageIndexPromise;
+  };
+
+  const showSearchMessage = (message) => {
+    resultsPanel.replaceChildren();
+    const note = document.createElement('p');
+    note.className = 'search-message';
+    note.textContent = message;
+    resultsPanel.append(note);
+    resultsPanel.hidden = false;
+  };
+
+  searchForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      resultsPanel.hidden = true;
+      return;
+    }
+
+    showSearchMessage('Searching all pages…');
+    const loadedPages = (await loadPageIndex()).filter(Boolean);
+    const pageMatches = loadedPages
+      .filter((page) => {
+        const searchableText = `${page.title} ${page.text}`.toLocaleLowerCase();
+        return terms.every((term) => searchableText.includes(term));
+      })
+      .map((page) => {
+        const lowerText = page.text.toLocaleLowerCase();
+        const matchAt = lowerText.indexOf(terms[0]);
+        const excerptStart = Math.max(0, matchAt - 65);
+        const excerptEnd = Math.min(page.text.length, matchAt + query.length + 115);
+        const excerpt = `${excerptStart ? '…' : ''}${page.text.slice(excerptStart, excerptEnd).trim()}${excerptEnd < page.text.length ? '…' : ''}`;
+        return { ...page, excerpt };
+      });
+
+    resultsPanel.replaceChildren();
+    if (!loadedPages.length) {
+      showSearchMessage('Search is unavailable right now. Please try again.');
+      return;
+    }
+    if (!pageMatches.length) {
+      showSearchMessage(`No pages matched “${query}”. Try different words.`);
+      return;
+    }
+
+    pageMatches.forEach((page) => {
+      const link = document.createElement('a');
+      link.className = 'search-result';
+      link.href = page.file;
+      const heading = document.createElement('strong');
+      heading.textContent = page.title;
+      const excerpt = document.createElement('span');
+      excerpt.textContent = `${page.label} · ${page.excerpt}`;
+      link.append(heading, excerpt);
+      resultsPanel.append(link);
+    });
+    resultsPanel.hidden = false;
+  });
+
+  searchInput.addEventListener('input', () => {
+    if (!searchInput.value.trim()) resultsPanel.hidden = true;
+  });
+  document.addEventListener('click', (event) => {
+    if (!searchForm.contains(event.target)) resultsPanel.hidden = true;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') resultsPanel.hidden = true;
+  });
+}

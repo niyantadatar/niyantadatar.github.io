@@ -22,7 +22,15 @@
 </head>
 <body>
   <header class="site-header" id="home">
-    <a class="site-title" href="index.html#home">Niyanta Datar</a>
+    <div class="header-top-row">
+      <a class="site-title" href="index.html#home">Niyanta Datar</a>
+      <form class="site-search" role="search" aria-label="Search this website">
+        <label class="visually-hidden" for="site-search-input">Search this website</label>
+        <input id="site-search-input" type="search" placeholder="Search the site…" autocomplete="off">
+        <button type="submit" aria-label="Search">⌕</button>
+        <div class="search-results" id="site-search-results" role="region" aria-label="Search results" aria-live="polite" hidden></div>
+      </form>
+    </div>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
       <a href="index.html#home" aria-current="page">Home</a><a href="cv.html">Curriculum Vitae</a><a href="projects.html">Projects</a><a href="research.html">Research</a><a href="site-visits.html">Site Visits</a>
