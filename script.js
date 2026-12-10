@@ -78,6 +78,7 @@ if (visitCarousel) {
           <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(description)}" loading="lazy">
         </a>`;
       }).join('');
+      const photoGallery = photoItems || `<a class="visit-photo-album-card" href="${photoAlbum}" target="_blank" rel="noreferrer"><span>Google Photos</span><strong>View the Sardar Sarovar site visit album ↗</strong></a>`;
       const detailRows = [
         [visit['Date Label'], visit['Visit Date']],
         [visit['Location Label'], visit['Location']],
@@ -96,7 +97,7 @@ if (visitCarousel) {
       const references = referenceItems ? `<div class="visit-references"><h4>References</h4><ol>${referenceItems}</ol></div>` : '';
 
       return `<article class="site-visit-slide${number === 0 ? ' is-current' : ''}" role="group" aria-roledescription="slide" aria-label="${number + 1} of ${visits.length}"${number ? ' aria-hidden="true"' : ''}>
-        <div class="visit-photo-gallery">${photoItems}</div>
+        <div class="visit-photo-gallery${photoItems ? '' : ' has-album-card'}">${photoGallery}</div>
         <div class="visit-details-panel">
           <h3>${escapeHtml(visit['Site Visit Title'])}</h3>
           ${detailList}
@@ -132,8 +133,9 @@ if (visitCarousel) {
       { name: 'Vanakbori Weir', coordinates: '22.949233,73.425058', googleUrl: 'https://maps.app.goo.gl/QmV9aSfYmAFCCAmP7' },
       { name: 'Madhuban Dam', coordinates: '20.1934,73.061', googleUrl: 'https://maps.app.goo.gl/pWpMdGojdHRVfK8H6' },
       { name: 'GERI, Vadodara', coordinates: '22.3105,73.1651', googleUrl: 'https://maps.app.goo.gl/gsrTMxab74XJPV1u8' },
-      { name: 'Narmada Main Canal', coordinates: '21.8376,73.7559', googleUrl: 'https://maps.app.goo.gl/ZnzUZFWwk5WsY3wW8' },
-      { name: 'Sardar Sarovar Dam', coordinates: '21.83028,73.74722', googleUrl: 'https://maps.app.goo.gl/JaNbQt8VPVjxLefV8' }
+      { name: 'Narmada Main Canal', coordinates: '21.8833042,73.7290358', googleUrl: 'https://maps.app.goo.gl/3T5i4kr5mwM6zNVK9' },
+      { name: 'Sardar Sarovar Dam', coordinates: '21.83028,73.74722', googleUrl: 'https://maps.app.goo.gl/JaNbQt8VPVjxLefV8' },
+      { name: 'Sardar Sarovar - Narmada Dam', coordinates: '21.83028,73.74722', googleUrl: 'https://maps.app.goo.gl/VxnDjLJjTimiYrHV7', linkLabel: 'Sardar Sarovar - Narmada Dam map ↗' }
     ];
     const mapPoints = visits ? visits.map((visit) => ({
       name: visit['Index Label'],
